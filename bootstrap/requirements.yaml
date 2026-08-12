@@ -1,0 +1,53 @@
+# WebFoundry Environment Requirements v0.1.2
+#
+# Requirement floor reference for bootstrap. These are advisory floors, not
+# hard gates — a lower version may still work, but it is unsupported and
+# flagged in `webfoundry doctor`.
+
+requirements:
+
+  node:
+    min_version: "18.0.0"
+    recommended: "22.0.0"
+    check: node --version
+    note: >-
+      Used for build tooling, Playwright/Lighthouse-style audits, the
+      optional ui-ux-pro-max search script, and the verification layer's
+      build-contract check (npm run build).
+
+  npm:
+    min_version: "9.0.0"
+    recommended: "10.0.0"
+    check: npm --version
+    note: Package/toolchain manager; required for provider install tooling.
+
+  git:
+    min_version: "2.30.0"
+    recommended: "2.40.0"
+    check: git --version
+    note: Required for repository-based provider sources and version pinning.
+
+  skill_system:
+    present: true
+    check: host skill discovery returns installed skills without error
+    note: >-
+      The host must expose a way to discover and invoke skills
+      (OpenCode skill tool, Claude Code skills, or a documented paths config).
+
+  browser:
+    present: false
+    optional: true
+    check: detect headless browser / Playwright availability
+    note: >-
+      Optional. The verification layer uses a browser for reduced-motion
+      emulation and live-browser checks; when absent those checks are
+      recorded environment_unavailable, never passed. v0.1.2 does NOT make
+      Playwright a mandatory dependency.
+
+capabilities:
+  min_providers_installed: 1
+  required_for_boot: []
+  note: >-
+    The required-provider set depends on the chosen workflow; resolve via
+    manifest/capabilities.yaml + manifest/providers.yaml. Nothing here is
+    hard-required to start the bootstrap.

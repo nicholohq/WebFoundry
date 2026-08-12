@@ -1,0 +1,268 @@
+# WebFoundry Provider Registry v0.1.2
+#
+# A provider is a skill/tool capable of satisfying one or more capabilities.
+# All providers below were VERIFIED against the local environment during
+# bootstrap (v0.1.0 → v0.1.2): each is an installed local skill found under the
+# host skill directory (~/.agents/skills). No entries are fabricated.
+#
+# COUNT RECONCILIATION (v0.1.1+, unchanged in v0.1.2): this registry has 13
+# entries.
+#   - 12 are `role: capability-provider` — each advertises >= 1 capability and
+#     can be selected by the capability resolver.
+#   - 1 is `role: meta-provider` — `find-skills`, which advertises zero
+#     capabilities (`capabilities: []`) and is used only by bootstrap to fill
+#     capability gaps. It is NOT a capability provider.
+# Earlier docs reported "13 providers" (all registry entries) and "12 provider
+# skills" (capability providers). Both counts are correct; the difference is
+# terminology, not a missing or fabricated entry. Providers and capabilities
+# are distinct concepts: capabilities are intents (capabilities.yaml);
+# providers are installed skills that satisfy them.
+#
+# v0.1.2: the `verification` capability is satisfied by REUSING the installed
+# audit-capable providers below (web-quality-audit, impeccable, ui-ux-pro-max,
+# hallmark). No new provider is added to satisfy it.
+#
+# Trust levels: verified | community | unverified
+# Unknown or remote providers MUST NOT be added without verification.
+
+providers:
+
+  web-visual-direction:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/web-visual-direction
+      entry: SKILL.md
+    capabilities:
+      - visual-direction
+      - responsive-design
+    trust: verified
+    notes: >-
+      Define a distinctive visual direction with implementation-ready tokens,
+      composition planning, and responsive intent.
+
+  frontend-design:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/frontend-design
+      entry: SKILL.md
+    capabilities:
+      - frontend-design
+      - visual-direction
+      - design-critique
+    trust: verified
+    notes: >-
+      Distinctive, intentional visual design. Includes brainstorm-explore-plan-
+      critique-build workflow and design principles.
+
+  ui-ux-pro-max:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/ui-ux-pro-max
+      entry: SKILL.md
+    capabilities:
+      - business-understanding
+      - visual-direction
+      - frontend-design
+      - ux-information-architecture
+      - conversion
+      - responsive-design
+      - motion
+      - "3d-web"
+      - tailwind
+      - accessibility
+      - verification
+    trust: verified
+    notes: >-
+      Searchable local design database (84 styles, 192 palettes, 74 font
+      pairings, 98 UX guidelines, GSAP presets, charts) via scripts/search.py.
+      Also satisfies the v0.1.2 `verification` capability (state-machine and
+      UX-invariant knowledge).
+
+  motion-design:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/motion-design
+      entry: SKILL.md
+    capabilities:
+      - motion
+      - advanced-motion
+    trust: verified
+    notes: >-
+      Motion design principles: timing, easing, choreography, Disney principles.
+      Works with CSS, Framer Motion, GSAP, Lottie, Spring.
+
+  scroll-world:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/scroll-world
+      entry: SKILL.md
+    capabilities:
+      - "3d-web"
+      - advanced-motion
+      - motion
+      - responsive-design
+      - conversion
+      - frontend-design
+    trust: verified
+    notes: >-
+      Immersive scroll-scrubbed fly-through landing pages (Higgsfield-based).
+      Specialized; only appropriate when an immersive brief demands it.
+
+  responsive-design:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/responsive-design
+      entry: SKILL.md
+    capabilities:
+      - responsive-design
+    trust: verified
+    notes: >-
+      Modern responsive layouts: container queries, fluid typography, CSS Grid,
+      mobile-first breakpoints.
+
+  tailwind-css:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/tailwind-css
+      entry: SKILL.md
+    capabilities:
+      - tailwind
+    trust: verified
+    notes: >-
+      Tailwind v4 styling, configuration, migration, tailwind-variants,
+      tw-animate-css.
+
+  accessibility:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/accessibility
+      entry: SKILL.md
+    capabilities:
+      - accessibility
+    trust: verified
+    notes: >-
+      WCAG 2.1, semantic HTML, keyboard navigation, ARIA, contrast,
+      screen reader support, axe-core testing.
+
+  web-quality-audit:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/web-quality-audit
+      entry: SKILL.md
+    capabilities:
+      - web-quality
+      - accessibility
+      - verification
+    trust: verified
+    notes: >-
+      Performance (Core Web Vitals), accessibility (150+ checks), SEO,
+      best practices. Severity-ranked output. Also the primary provider for
+      the v0.1.2 `verification` capability (independent verification).
+
+  hallmark:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/hallmark
+      entry: SKILL.md
+    capabilities:
+      - business-understanding
+      - visual-direction
+      - frontend-design
+      - design-critique
+      - conversion
+      - responsive-design
+      - motion
+      - tailwind
+      - accessibility
+      - final-polish
+      - verification
+    trust: verified
+    notes: >-
+      Anti-AI-slop design. Genre detection, macrostructures, themes, 50 amber
+      archetypes, 58-gate slop test, audit/redesign verbs. Also satisfies the
+      v0.1.2 `verification` capability (independent audit verbs).
+
+  impeccable:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/impeccable
+      entry: SKILL.md
+    capabilities:
+      - business-understanding
+      - visual-direction
+      - frontend-design
+      - ux-information-architecture
+      - design-critique
+      - responsive-design
+      - motion
+      - advanced-motion
+      - accessibility
+      - web-quality
+      - final-polish
+      - verification
+    trust: verified
+    notes: >-
+      Comprehensive design refinement: build, evaluate, refine, enhance, fix,
+      iterate commands. Product/design persistence via PRODUCT.md/DESIGN.md.
+      Also satisfies the v0.1.2 `verification` capability (evaluate/audit
+      verbs).
+
+  landing-page-craft:
+    type: skill
+    role: capability-provider
+    source:
+      path: ~/.agents/skills/landing-page-craft
+      entry: SKILL.md
+    capabilities:
+      - conversion
+      - business-understanding
+      - frontend-design
+      - responsive-design
+      - visual-direction
+      - final-polish
+    trust: verified
+    notes: >-
+      Conversion-focused landing/marketing pages: conversion brief, evidence
+      map, CTA map, proof placement.
+
+  find-skills:
+    type: skill
+    role: meta-provider
+    source:
+      path: ~/.agents/skills/find-skills
+      entry: SKILL.md
+    capabilities: []
+    trust: verified
+    notes: >-
+      Meta-skill for discovering/installing new skills from the open ecosystem.
+      Not a capability provider itself (role: meta-provider); used by bootstrap
+      to fill gaps. Counts as a registry entry but not as a capability provider.
+
+# ---------------------------------------------------------------------------
+# Capabilities with NO verified provider on this machine (as of v0.1.0):
+# recorded explicitly so the resolver can report gaps rather than guess.
+# ---------------------------------------------------------------------------
+unavailable:
+  - capability: advanced-motion
+    note: >-
+      Satisfied via motion-design / impeccable fallbacks on this machine;
+      no dedicated advanced-motion skill installed.
+  - capability: "3d-web"
+    note: >-
+      Only scroll-world provides an immersive 3D-scene approach (Higgsfield).
+      General Three.js/WebGL expertise is not covered by a dedicated provider.
+      Treat 3D decision as adaptive; default to skip unless strongly justified.
+  - capability: final-polish
+    note: >-
+      Satisfied via impeccable / hallmark fallbacks; no dedicated polish skill.

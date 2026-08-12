@@ -1,0 +1,20 @@
+# Project state (created per-project during workflows)
+.webfoundry/
+
+# Machine configuration (never commit)
+.webfoundry-local/
+
+# Logs
+*.log
+logs/
+
+# Build / generated output
+dist/
+build/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Node
+node_modules/

@@ -1,0 +1,290 @@
+# WebFoundry Capabilities Manifest v0.1.2
+#
+# Capabilities are the declarative units WebFoundry resolves during workflows.
+# A capability is NOT a skill — it is an intent. Providers (skills) satisfy
+# capabilities. See providers.yaml for the registry of providers.
+#
+# Resolution semantics:
+#   - required_for: workflows that CANNOT proceed without this capability.
+#   - optional_for: workflows where the capability adds value but is not blocking.
+#   - providers:    ordered list of provider names, highest priority first.
+#
+# Consistency rule: every capability listed under a workflow's `required_for`
+# must be satisfiable in that workflow — either via a stage whose `capability`
+# names it, or via a stage whose `satisfies` includes it (see workflows.yaml).
+#
+# v0.1.2: `verification` is a new capability with NO new provider. It reuses
+# the installed audit-capable providers (web-quality-audit, impeccable,
+# ui-ux-pro-max, hallmark). The independent-verification layer is orchestration
+# logic plus these providers — it deliberately adds no specialist skill.
+
+capabilities:
+
+  business-understanding:
+    description: >-
+      Understand the business, its goals, audience, value proposition,
+      competitive landscape, and content requirements.
+    required_for:
+      - build
+      - redesign
+      - landing-page
+    optional_for:
+      - polish
+      - audit
+    providers:
+      - ui-ux-pro-max
+      - hallmark
+      - impeccable
+      - landing-page-craft
+
+  visual-direction:
+    description: >-
+      Establish distinctive visual direction including art direction,
+      typography system, color palette, surfaces, and imagery approach.
+    required_for:
+      - build
+      - redesign
+      - landing-page
+      - immersive
+    optional_for:
+      - polish
+    providers:
+      - web-visual-direction
+      - hallmark
+      - ui-ux-pro-max
+      - frontend-design
+      - impeccable
+
+  frontend-design:
+    description: >-
+      Design and implement frontend interfaces with deliberate,
+      opinionated visual choices for palette, typography, and layout.
+    required_for:
+      - build
+      - redesign
+      - landing-page
+      - immersive
+    optional_for:
+      - polish
+    providers:
+      - frontend-design
+      - hallmark
+      - impeccable
+      - ui-ux-pro-max
+      - landing-page-craft
+
+  ux-information-architecture:
+    description: >-
+      Structure content, navigation, and information hierarchy
+      for optimal usability and findability.
+    required_for:
+      - build
+      - redesign
+      - audit
+    optional_for:
+      - landing-page
+      - polish
+    providers:
+      - ui-ux-pro-max
+      - impeccable
+      - hallmark
+      - frontend-design
+    notes: >-
+      build has a dedicated `ux` stage. audit has a dedicated `ux-audit`
+      stage. In redesign, IA is satisfied WITHIN the `redesign` stage
+      (`satisfies: [responsive-design, ux-information-architecture]`): the
+      redesign design-spec establishes the reworked hierarchy and navigation
+      alongside the responsive behavior — no separate stage is added.
+
+  conversion:
+    description: >-
+      Optimize for lead generation, bookings, sales, CTA hierarchy,
+      trust signals, and conversion goals.
+    required_for:
+      - landing-page
+      - audit
+    optional_for:
+      - build
+      - redesign
+      - polish
+    providers:
+      - landing-page-craft
+      - ui-ux-pro-max
+      - hallmark
+      - impeccable
+
+  design-critique:
+    description: >-
+      Evaluate visual design quality, identify issues, assess from the
+      target customer's perspective, and drive iterative improvement.
+    required_for:
+      - build
+      - redesign
+      - landing-page
+      - audit
+    optional_for:
+      - polish
+      - immersive
+    providers:
+      - hallmark
+      - impeccable
+      - frontend-design
+
+  responsive-design:
+    description: >-
+      Ensure interfaces work across all device sizes using modern
+      responsive techniques (container queries, fluid typography, CSS Grid).
+    required_for:
+      - build
+      - redesign
+      - landing-page
+      - immersive
+      - polish
+    optional_for: []
+    providers:
+      - responsive-design
+      - ui-ux-pro-max
+      - hallmark
+      - impeccable
+    notes: >-
+      In build, redesign, landing-page, and immersive (which extends build),
+      responsive design is satisfied WITHIN the frontend-design stages:
+      the design stage (`satisfies: [responsive-design]`) establishes
+      responsive behavior in the design spec, and the implementation stage
+      (`satisfies: [responsive-design]`) realizes it. `polish` has a dedicated
+      `responsive-polish` stage. There is deliberately NO extra responsive
+      stage in build — the capability is embedded in the design/implementation
+      pair, and this is now declared explicitly in workflows.yaml.
+
+  motion:
+    description: >-
+      Apply appropriate motion design including micro-interactions,
+      transitions, and scroll-triggered animations. Adaptive: only when justified.
+    required_for:
+      - immersive
+    optional_for:
+      - build
+      - redesign
+      - landing-page
+      - polish
+    providers:
+      - motion-design
+      - ui-ux-pro-max
+      - hallmark
+      - impeccable
+
+  advanced-motion:
+    description: >-
+      Complex choreographed animations, multi-element coordination,
+      and cinematic motion sequences.
+    required_for:
+      - immersive
+    optional_for: []
+    providers:
+      - motion-design
+      - impeccable
+      - scroll-world
+
+  "3d-web":
+    description: >-
+      Three.js, WebGL, or immersive 3D web experiences.
+      Adaptive: must be evaluated for justification before use.
+    required_for:
+      - immersive
+    optional_for: []
+    providers:
+      - scroll-world
+      - ui-ux-pro-max
+
+  tailwind:
+    description: >-
+      Tailwind CSS v4 styling, configuration, migration,
+      and component variant patterns.
+    required_for: []
+    optional_for:
+      - build
+      - redesign
+      - landing-page
+      - immersive
+    providers:
+      - tailwind-css
+      - ui-ux-pro-max
+
+  accessibility:
+    description: >-
+      WCAG compliance, semantic HTML, keyboard navigation,
+      ARIA attributes, screen reader support, color contrast.
+    required_for:
+      - build
+      - redesign
+      - landing-page
+      - immersive
+      - polish
+    optional_for: []
+    providers:
+      - accessibility
+      - web-quality-audit
+      - hallmark
+      - ui-ux-pro-max
+      - impeccable
+
+  web-quality:
+    description: >-
+      Performance (Core Web Vitals), SEO, best practices,
+      security, and technical quality auditing.
+    required_for:
+      - build
+      - redesign
+      - audit
+      - immersive
+    optional_for:
+      - landing-page
+      - polish
+    providers:
+      - web-quality-audit
+      - impeccable
+
+  final-polish:
+    description: >-
+      Final refinement pass including visual polish, hardening,
+      responsive verification, and production readiness.
+    required_for: []
+    optional_for:
+      - build
+      - redesign
+      - landing-page
+      - immersive
+      - polish
+    providers:
+      - impeccable
+      - hallmark
+      - landing-page-craft
+
+  verification:
+    description: >-
+      Independently verify an implementation for correctness across state
+      transitions, invariants, edge cases, visible-vs-hidden state,
+      reduced-motion behavior, responsive/environmental behavior, and the
+      project's actual build contract. Distinct from conformance (polish): it
+      deliberately hunts for defects a requirement-conformance pass can miss.
+    required_for:
+      - build
+      - redesign
+      - landing-page
+      - immersive
+      - polish
+      - verify
+    optional_for: []
+    providers:
+      - web-quality-audit
+      - impeccable
+      - ui-ux-pro-max
+      - hallmark
+    notes: >-
+      Added in v0.1.2. NO new specialist skill is introduced: verification is
+      orchestration logic plus the installed audit-capable providers above.
+      The `verify` workflow (workflows/verify.md) and the `verification` stage
+      added to build/redesign/landing-page/immersive/polish consume it. Browser
+      automation (Playwright) is environment-dependent; when unavailable,
+      reduced-motion and live-browser checks record environment_unavailable,
+      never passed.

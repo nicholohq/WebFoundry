@@ -1,0 +1,264 @@
+# WebFoundry Quality Gates Manifest v0.1.2
+#
+# Canonical declarative definition of WebFoundry's quality floors. This file
+# is the source of truth that `references/quality-gates.md`, SKILL.md §8, and
+# the Quality Assurance stage consume. It is deliberately small and focused on
+# the validated quality concerns; it is NOT a speculative rule engine.
+#
+# Structure:
+#   categories.<name>.gates[]  - gates grouped by concern; each gate has a
+#                                stable `id`, a `name`, a `description`, and
+#                                the `level` it belongs to.
+#   minimum_bar                - gate ids that must ALL pass before a run is
+#                                reported complete (hard floor).
+#   extended_set               - gate ids evaluated and recorded in the final
+#                                report; failures are noted, not blocking.
+#
+# Consistency rule: every id in `minimum_bar` and `extended_set` must exist in
+# exactly one category's `gates[]`. ids are globally unique.
+#
+# v0.1.2: a `verification` category is added with evidence-backed verification
+# gates (state integrity, transition/invariant integrity, reduced-motion
+# behavior, build integrity, regression integrity, environment-aware
+# verification). These are evaluated and recorded by the independent
+# verification layer (verify workflow / verification stage), NOT by the
+# conformance polish pass. They live in `extended_set` — like the other
+# extended gates they are recorded for the final report, and any P0/P1 finding
+# from them still blocks completion via the severity system.
+
+quality_gates:
+  categories:
+
+    accessibility:
+      name: Accessibility
+      description: >-
+        WCAG AA floor: semantics, keyboard operation, contrast, and
+        screen-reader content. Respects prefers-reduced-motion.
+      gates:
+        - id: a11y-wcag-aa
+          name: Accessible (WCAG AA)
+          description: >-
+            Meets WCAG AA for semantics, keyboard operation, contrast, and
+            screen-reader content. No P0/P1 accessibility findings.
+          level: minimum
+        - id: a11y-reduced-motion
+          name: Reduced-motion handling
+          description: >-
+            Motion respects prefers-reduced-motion and pause/stop availability
+            for sustained animation.
+          level: extended
+        - id: a11y-keyboard-only
+          name: Keyboard-only operability
+          description: >-
+            Every primary flow is navigable and operable by keyboard alone,
+            with visible focus states.
+          level: extended
+
+    responsive:
+      name: Responsive Behavior
+      description: >-
+        The site works on mobile, tablet, and desktop viewports with no broken
+        layouts at standard breakpoints, and behaves across fluid widths.
+      gates:
+        - id: responsive-breakpoints
+          name: Responsive (mobile/tablet/desktop)
+          description: >-
+            Renders correctly at mobile, tablet, and desktop viewports; no
+            horizontal scroll or broken components at standard breakpoints.
+          level: minimum
+        - id: responsive-fluid
+          name: Fluid-width behavior
+          description: >-
+            Layout behaves across intermediate widths, not only at the
+            declared breakpoints; touch targets are adequate.
+          level: extended
+
+    semantic:
+      name: Semantic / Structural Quality
+      description: >-
+        Sound HTML semantics and functional integrity: links navigate, forms
+        submit, navigation collapses, no dead ends, no syntax or runtime errors.
+      gates:
+        - id: functional-no-dead-ends
+          name: Functional (all features work)
+          description: >-
+            Links navigate, forms submit, nav collapses, and there are no dead
+            ends in any primary flow.
+          level: minimum
+        - id: semantic-html
+          name: Semantic HTML structure
+          description: >-
+            Correct landmark structure, heading order, and native elements;
+            no syntax or runtime errors; stable asset references.
+          level: extended
+
+    performance:
+      name: Performance / Quality
+      description: >-
+        No critical performance problems: no blocking render work or oversized
+        payloads; the page reaches a usable state promptly.
+      gates:
+        - id: no-critical-perf
+          name: No critical performance problems
+          description: >-
+            No blocking render work or oversized payloads; the page loads a
+            usable state promptly within the Core Web Vitals target.
+          level: minimum
+        - id: cwv-budget
+          name: Core Web Vitals within budget
+          description: >-
+            LCP/CLS/INP measured and within the adopted budget for the chosen
+            motion level.
+          level: extended
+        - id: lazy-loading
+          name: Lazy loading and asset hygiene
+          description: >-
+            Below-the-fold media is lazy-loaded; no missing or oversized
+            assets.
+          level: extended
+
+    ux-conversion:
+      name: UX / Conversion
+      description: >-
+        The site serves its business goals: the visitor understands the offer
+        and the intended action, and on each entry view a clear primary CTA is
+        present and the next step is obvious.
+      gates:
+        - id: business-aligned
+          name: Business-aligned
+          description: >-
+            Serves the goals recorded in strategy.md; the visitor understands
+            the offer and the intended action.
+          level: minimum
+        - id: clear-primary-cta
+          name: Clear primary CTA
+          description: >-
+            On each entry view the primary call to action is visible in the
+            page structure and the visitor knows the next step.
+          level: minimum
+        - id: conversion-path
+          name: Conversion path coherence
+          description: >-
+            Primary and secondary CTAs, trust signals, and the intended user
+            flow map to the strategy.
+          level: extended
+        - id: ux-orientation
+          name: UX orientation and legibility
+          description: >-
+            Orientation, legibility, interaction predictability, and cognitive
+            load are appropriate to the task.
+          level: extended
+
+    visual:
+      name: Visual Quality
+      description: >-
+        No obvious visual defects a normal visitor would notice, and
+        distinctive, deliberate visual execution consistent with the design
+        direction.
+      gates:
+        - id: no-visual-defects
+          name: No obvious visual defects
+          description: >-
+            No misalignment, missing assets, clipped text, or broken layers
+            that a normal visitor would notice.
+          level: minimum
+        - id: visual-hierarchy
+          name: Visual design quality
+          description: >-
+            Hierarchy serves content; composition, balance, and space quality
+            hold on every screen; no style drift from the design decisions.
+          level: extended
+        - id: motion-vs-spec
+          name: Motion matches the motion spec
+          description: >-
+            If motion-spec.md exists, motion matches its chosen level and
+            honours reduced-motion.
+          level: extended
+
+    verification:
+      name: Independent Verification
+      description: >-
+        Evidence-backed verification-layer gates. These are evaluated and
+        recorded by the independent verification layer (the `verify` workflow
+        and the `verification` stage of producing workflows), NOT by the
+        conformance polish pass. They search for the defects a
+        requirement-conformance pass can miss: stale hidden state, broken
+        transitions, un-emulated reduced motion, a failing developer-facing
+        build, and unrepaired regressions. They are recorded for the final
+        report; a P0/P1 finding still blocks completion via the severity
+        system (references/issue-severity.md).
+      gates:
+        - id: verify-state-integrity
+          name: State integrity across transitions
+          description: >-
+            When a user transition changes one representation of state (e.g.
+            the visible selection in a picker), all dependent state — including
+            hidden fields and submitted values — is reconciled. No stale or
+            divergent state remains after a transition.
+          level: extended
+        - id: verify-transition-invariants
+          name: Transition / invariant integrity
+          description: >-
+            State-machine transitions preserve their invariants: navigation and
+            context changes clear invalid state, filters do not leave stale
+            selections, and asynchronous state cannot become inconsistent with
+            the visible UI.
+          level: extended
+        - id: verify-reduced-motion
+          name: Reduced-motion behavior
+          description: >-
+            With prefers-reduced-motion: reduce emulated, spatial transforms
+            are removed or disabled where required, content stays visible, and
+            interactive elements remain usable — without accidentally removing
+            normal-motion behavior.
+          level: extended
+        - id: verify-build-contract
+          name: Build contract integrity
+          description: >-
+            The project's actual developer-facing build command (npm run build,
+            detected from package.json) executes successfully. A substituted
+            underlying tool (vite build) is not an acceptable substitute.
+          level: extended
+        - id: verify-regression-integrity
+          name: Regression verification
+          description: >-
+            Each remediated finding has a targeted regression check: the
+            original failure is gone, related checks still pass, and the
+            finding is closed only after regression verification succeeds.
+          level: extended
+        - id: verify-environment-aware
+          name: Environment-aware verification
+          description: >-
+            Verification records enough environment (OS, shell, host, Node,
+            package manager, browser/Playwright availability, actual command,
+            result) to distinguish passed / failed / skipped /
+            environment_unavailable. A check that could not run is never
+            recorded as passed.
+          level: extended
+
+  minimum_bar:
+    - a11y-wcag-aa
+    - responsive-breakpoints
+    - functional-no-dead-ends
+    - no-critical-perf
+    - business-aligned
+    - clear-primary-cta
+    - no-visual-defects
+
+  extended_set:
+    - a11y-reduced-motion
+    - a11y-keyboard-only
+    - responsive-fluid
+    - semantic-html
+    - cwv-budget
+    - lazy-loading
+    - conversion-path
+    - ux-orientation
+    - visual-hierarchy
+    - motion-vs-spec
+    - verify-state-integrity
+    - verify-transition-invariants
+    - verify-reduced-motion
+    - verify-build-contract
+    - verify-regression-integrity
+    - verify-environment-aware

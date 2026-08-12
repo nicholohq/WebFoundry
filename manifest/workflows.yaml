@@ -1,0 +1,388 @@
+# WebFoundry Workflow Manifest v0.1.2
+#
+# Workflows are compositions of capabilities, NOT isolated agents.
+# Each workflow lists ordered stages; a stage names the capability it needs.
+# Stages marked `adaptive: true` must run the justification decision before
+# executing (see references/adaptive-motion.md). Stages marked
+# `required: false` are skippable when context makes them unnecessary.
+#
+# A stage may carry a `satisfies:` list of capabilities it covers implicitly
+# (e.g. design/implementation stages satisfy `responsive-design` without a
+# dedicated responsive stage). Every capability a workflow lists under
+# `required_for` in manifest/capabilities.yaml must be covered by a stage's
+# `capability` or by a stage's `satisfies` — that is the manifest-level
+# consistency guarantee.
+#
+# v0.1.2: every producing workflow (build, redesign, landing-page, polish, and
+# immersive via extends) now ends with an Independent Verification stage using
+# the `verification` capability — conformance polish and independent
+# verification are separate concerns. A standalone `verify` workflow also
+# exists (workflows/verify.md). The `audit` workflow is already
+# verification-oriented and is NOT extended with a verification stage.
+#
+# Explicit user intent always overrides the workflow chosen here.
+
+workflows:
+
+  build:
+    description: Create a new website from a business description.
+    default_profile: standard
+    stages:
+      - id: discovery
+        name: Business Discovery
+        capability: business-understanding
+        artifact: business-brief.md
+        required: true
+      - id: strategy
+        name: Website Strategy
+        capability: business-understanding
+        artifact: strategy.md
+        required: true
+      - id: visual-direction
+        name: Visual Direction
+        capability: visual-direction
+        artifact: visual-direction.md
+        required: true
+      - id: ux
+        name: UX / Information Architecture
+        capability: ux-information-architecture
+        artifact: sitemap.md
+        required: true
+      - id: design
+        name: Interface Design
+        capability: frontend-design
+        artifact: design-spec.md
+        required: true
+        satisfies: [responsive-design]
+      - id: implementation
+        name: Frontend Implementation
+        capability: frontend-design
+        artifact: implementation-plan.md
+        required: true
+        satisfies: [responsive-design]
+      - id: motion
+        name: Motion (Adaptive)
+        capability: motion
+        artifact: motion-spec.md
+        required: false
+        adaptive: true
+      - id: accessibility
+        name: Accessibility
+        capability: accessibility
+        required: true
+      - id: quality
+        name: Quality Assurance
+        capability: web-quality
+        artifact: audit.md
+        required: true
+      - id: critique
+        name: Visual Critique
+        capability: design-critique
+        artifact: critique-report.md
+        required: true
+      - id: polish
+        name: Final Polish
+        capability: final-polish
+        required: false
+      - id: verification
+        name: Independent Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+
+  redesign:
+    description: Redesign an existing website or project.
+    default_profile: standard
+    stages:
+      - id: inspect
+        name: Existing Website Inspection
+        capability: web-quality
+        required: true
+      - id: audit
+        name: Audit
+        capability: design-critique
+        artifact: audit.md
+        required: true
+      - id: strategy
+        name: Redesign Strategy
+        capability: business-understanding
+        artifact: strategy.md
+        required: true
+      - id: visual-direction
+        name: Visual Direction
+        capability: visual-direction
+        artifact: visual-direction.md
+        required: true
+      - id: redesign
+        name: Redesign
+        capability: frontend-design
+        artifact: design-spec.md
+        required: true
+        satisfies: [responsive-design, ux-information-architecture]
+      - id: implementation
+        name: Implementation
+        capability: frontend-design
+        artifact: implementation-plan.md
+        required: true
+        satisfies: [responsive-design]
+      - id: motion
+        name: Motion (Adaptive)
+        capability: motion
+        artifact: motion-spec.md
+        required: false
+        adaptive: true
+      - id: accessibility
+        name: Accessibility
+        capability: accessibility
+        required: true
+      - id: quality
+        name: Quality
+        capability: web-quality
+        artifact: audit.md
+        required: true
+      - id: critique
+        name: Critique
+        capability: design-critique
+        artifact: critique-report.md
+        required: true
+      - id: polish
+        name: Polish
+        capability: final-polish
+        required: false
+      - id: verification
+        name: Independent Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+
+  audit:
+    description: Audit a website without modifying it unless explicitly requested.
+    default_profile: standard
+    no_modification: true
+    stages:
+      - id: inspect
+        name: Inspection
+        capability: web-quality
+        required: true
+      - id: visual-audit
+        name: Visual Audit
+        capability: design-critique
+        artifact: audit.md
+        required: true
+      - id: ux-audit
+        name: UX Audit
+        capability: ux-information-architecture
+        artifact: audit.md
+        required: true
+      - id: conversion-audit
+        name: Conversion Audit
+        capability: conversion
+        artifact: audit.md
+        required: true
+      - id: a11y-audit
+        name: Accessibility Audit
+        capability: accessibility
+        artifact: audit.md
+        required: true
+      - id: perf-audit
+        name: Performance / Quality Audit
+        capability: web-quality
+        artifact: audit.md
+        required: true
+      - id: recommendations
+        name: Recommendations
+        capability: design-critique
+        artifact: final-report.md
+        required: true
+    rules:
+      - do_not_modify: true
+
+  polish:
+    description: Polish an existing functioning website without a full redesign.
+    default_profile: premium
+    stages:
+      - id: inspect
+        name: Inspect
+        capability: web-quality
+        required: true
+      - id: visual-polish
+        name: Visual Polish
+        capability: final-polish
+        required: true
+      - id: responsive-polish
+        name: Responsive Polish
+        capability: responsive-design
+        required: true
+      - id: motion-polish
+        name: Motion / Interaction Polish
+        capability: motion
+        artifact: motion-spec.md
+        required: false
+        adaptive: true
+      - id: accessibility
+        name: Accessibility
+        capability: accessibility
+        required: true
+      - id: quality
+        name: Quality
+        capability: web-quality
+        artifact: audit.md
+        required: true
+      - id: verification
+        name: Independent Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+    rules:
+      - no_redesign: true
+
+  landing-page:
+    description: Create a conversion-focused landing or marketing page.
+    default_profile: conversion
+    stages:
+      - id: discovery
+        name: Business Discovery
+        capability: business-understanding
+        artifact: business-brief.md
+        required: true
+      - id: conversion-strategy
+        name: Conversion Strategy
+        capability: conversion
+        artifact: strategy.md
+        required: true
+      - id: visual-direction
+        name: Visual Direction
+        capability: visual-direction
+        artifact: visual-direction.md
+        required: true
+      - id: design
+        name: Landing Page Design
+        capability: frontend-design
+        artifact: design-spec.md
+        required: true
+        satisfies: [responsive-design]
+      - id: implementation
+        name: Implementation
+        capability: frontend-design
+        artifact: implementation-plan.md
+        required: true
+        satisfies: [responsive-design]
+      - id: motion
+        name: Motion (Adaptive)
+        capability: motion
+        artifact: motion-spec.md
+        required: false
+        adaptive: true
+      - id: accessibility
+        name: Accessibility
+        capability: accessibility
+        required: true
+      - id: quality
+        name: Quality
+        capability: web-quality
+        artifact: audit.md
+        required: true
+      - id: critique
+        name: Conversion + Visual Critique
+        capability: design-critique
+        artifact: critique-report.md
+        required: true
+      - id: polish
+        name: Final Polish
+        capability: final-polish
+        required: false
+      - id: verification
+        name: Independent Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+
+  immersive:
+    description: >-
+      An immersive website with advanced motion and potential 3D.
+      Extends BUILD. Advanced motion and 3D are adaptive and must be
+      justified; '3D is not justified' is a valid outcome.
+    default_profile: immersive
+    extends: build
+    additional_stages:
+      - id: advanced-motion
+        name: Advanced Motion
+        capability: advanced-motion
+        artifact: motion-spec.md
+        required: true
+        adaptive: true
+      - id: 3d-evaluation
+        name: 3D Suitability Evaluation
+        capability: "3d-web"
+        required: true
+        adaptive: true
+      - id: immersive-implementation
+        name: Immersive Implementation
+        capability: "3d-web"
+        required: false
+        adaptive: true
+
+  verify:
+    description: >-
+      Independently verify an implementation for correctness across state
+      transitions, invariants, edge cases, visible-vs-hidden state,
+      reduced-motion behavior, responsive/environmental behavior, and the
+      project's actual build contract. Complements polish: it hunts for defects
+      a requirement-conformance pass can miss. Uses the `verification`
+      capability. Does not modify the project unless remediation is explicitly
+      approved (see workflows/verify.md).
+    default_profile: standard
+    stages:
+      - id: verify-context
+        name: Verification Context
+        capability: verification
+        artifact: verification-report.md
+        required: true
+      - id: verify-state
+        name: State & Transition Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+      - id: verify-edge
+        name: Edge Case & Browser-State Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+      - id: verify-motion
+        name: Reduced-Motion Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+      - id: verify-environment
+        name: Responsive & Environmental Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+      - id: verify-build
+        name: Build Contract Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+      - id: verify-regression
+        name: Regression Verification
+        capability: verification
+        artifact: verification-report.md
+        required: true
+      - id: verify-report
+        name: Verification Report
+        capability: verification
+        artifact: verification-report.md
+        required: true
+
+profiles:
+  standard:
+    description: Clean, performant, professional.
+  premium:
+    description: >-
+      More sophisticated art direction, typography, imagery, motion, and polish.
+  conversion:
+    description: >-
+      Strong emphasis on lead generation, bookings, sales, CTA hierarchy,
+      and trust.
+  immersive:
+    description: Advanced motion and potential 3D.

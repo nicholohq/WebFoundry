@@ -1,0 +1,63 @@
+# WebFoundry Installation & Trust Policies v0.1.2
+#
+# These policies govern how bootstrap installs missing providers.
+# Machine config overrides live in ~/.webfoundry/config.yaml.
+
+install:
+  default_mode: ask          # auto | ask | manual
+  modes:
+    - auto                   # install declared deps without prompting
+    - ask                    # prompt before installing anything
+    - manual                 # never install; print exact instructions
+  prompt_timeout_seconds: 60
+
+trust:
+  allow_unverified: false    # do not auto-install unverified providers
+  levels:
+    verified:
+      auto_install: true
+      description: First-party or well-established, locally verified.
+    community:
+      auto_install: false
+      ask: true
+      description: From the broader ecosystem; review before install.
+    unverified:
+      auto_install: false
+      ask: true
+      warn: true
+      description: Unknown origin; require explicit user consent.
+
+auto_install_safety:
+  may:
+    - install declared WebFoundry provider dependencies
+    - create WebFoundry configuration and directories
+    - verify installations
+    - update WebFoundry project metadata
+    - write .webfoundry/ project state
+  must_not:
+    - modify unrelated projects
+    - install arbitrary software
+    - execute unknown remote scripts
+    - modify shell configuration without permission
+    - replace unrelated tools
+    - upgrade unrelated dependencies
+
+transaction:
+  sequence: [CHECK, PLAN, INSTALL, VERIFY, COMMIT]
+  verification_required: true
+  rollback_on_failure: true
+  rollback_note: >-
+    On failed install, attempt cleanup/rollback before declaring hard failure.
+    Never report success unless verification passed.
+
+idempotency:
+  note: >-
+    Re-running bootstrap must not reinstall already-installed-and-verified
+    providers. Detection: host skill discovery + provider registry check.
+
+promotion:
+  pattern_pipeline: [candidate, observed, validated, promoted]
+  global_promotion_requires_approval: true
+  note: >-
+    A single project must not silently become a global WebFoundry rule.
+    Pattern promotion to global knowledge requires explicit user approval.
